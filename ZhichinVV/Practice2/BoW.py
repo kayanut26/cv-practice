@@ -1,14 +1,12 @@
 import matplotlib.pyplot as plt
 import pandas as pd
+import joblib
 import seaborn as sns
 import numpy as np
 from sklearn.cluster import MiniBatchKMeans
 from sklearn.svm import LinearSVC
-from sklearn.datasets import make_classification
-from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from FeatureExtractor import ClassicalExtractor
 
 class BagOfWords():
     def __init__(self, k):
@@ -58,6 +56,16 @@ class BagOfWords():
         class_name = self.class_names[pred]
 
         return hist, class_name
+
+    def visual_hist(self, hist):
+        plt.hist(hist, bins=self.k, color='skyblue', edgecolor='black')
+        plt.title("Word frequency")
+
+def save_model(bow, path):
+    joblib.dump(bow, path)
+
+def load_model(path):
+    return joblib.load(path)
 
 
 

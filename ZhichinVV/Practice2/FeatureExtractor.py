@@ -1,7 +1,19 @@
 import cv2 as cv
 import abc
+import torch
+from torchvision import transforms, models
+from main import read_image
 
 class FeatureExtractor(abc.ABC):
+
+    @staticmethod
+    def get_features(params):
+        features = params['features']
+        if features == "SIFT":
+            return ClassicalExtractor()
+        elif features == "AlexNet":
+            return CnnExtractorBase()
+        raise ValueError(f'features {features} not found')
 
     @abc.abstractmethod
     def detect_and_compute(self, img):
@@ -9,20 +21,31 @@ class FeatureExtractor(abc.ABC):
 
 class ClassicalExtractor(FeatureExtractor):
 
-    def __init__(self, img):
-        self.img = img
-
     def detect_and_compute(self, img):
+        img.convert('L')
         sift = cv.SIFT_create()
         kp, des = sift.detectAndCompute(img, None)    #keypoints and descriptors(N, 128)
-        return kp, des
+        return des
 
 
 class CnnExtractorBase(FeatureExtractor):
 
-    def __init__(self, img):
-        self.img = img
+    def __init__(self):
+        model = models.alexnet(weights=models.AlexNet_Weights.DEFAULT)
+        model.classifier[-1] = torch.nn.Identity()
+        self.model = model.eval()
+        self.transform = transforms.Compose([
+            transforms.ToTensor(),
+            transforms.Resize((224, 224), antialias=True),
+            transforms.Normalize(
+                mean=[0.485, 0.456, 0.406], 
+                std=[0.229, 0.224, 0.225]
+            )
+        ])
 
     def detect_and_compute(self, img):
-        return super().detect_and_compute(img)
+        img = self.transform(img).unsqueeze(0)
+        with torch.no_grad():
+            return self.model(img)
+            
 

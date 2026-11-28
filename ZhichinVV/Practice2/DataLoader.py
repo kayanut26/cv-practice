@@ -1,9 +1,9 @@
-import torchvision
+from torchvision import datasets
 import random
 import json
 
 rng = random.Random(42)
-ds = torchvision.datasets.Caltech101(root='data', download=False)
+ds = datasets.Caltech101(root='data', download=False)
 
 classes = [[] for _ in range(101)]
 for idx, label in enumerate(ds.y):
