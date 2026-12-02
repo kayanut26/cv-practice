@@ -2,7 +2,6 @@ import cv2 as cv
 import abc
 import torch
 from torchvision import transforms, models
-from main import read_image
 
 class FeatureExtractor(abc.ABC):
 
@@ -22,11 +21,11 @@ class FeatureExtractor(abc.ABC):
 class ClassicalExtractor(FeatureExtractor):
 
     def detect_and_compute(self, img):
-        img.convert('L')
+        if img.ndim == 3:
+            img = cv.cvtColor(img, cv.COLOR_BGR2GRAY)
         sift = cv.SIFT_create()
         kp, des = sift.detectAndCompute(img, None)    #keypoints and descriptors(N, 128)
         return des
-
 
 class CnnExtractorBase(FeatureExtractor):
 
@@ -44,8 +43,8 @@ class CnnExtractorBase(FeatureExtractor):
         ])
 
     def detect_and_compute(self, img):
+        if img.ndim == 2:
+            img = cv.cvtColor(img, cv.COLOR_GRAY2RGB)
         img = self.transform(img).unsqueeze(0)
         with torch.no_grad():
-            return self.model(img)
-            
-
+            return self.model(img).squeeze(0).cpu().numpy()
