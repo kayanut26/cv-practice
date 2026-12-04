@@ -19,7 +19,7 @@ python DataLoader.py
 ### Обучение
 
 ```bash
-python main.py train -d ./data -s split.json -m model.pkl -k 500
+python main.py train -d ./data -s split.json -f FEATURES -m model.pkl -k 500
 ```
 
 Результат: сохранённый файл модели `model.pkl`.
@@ -49,7 +49,7 @@ python main.py test -d ./data -s split.json -m model.pkl -o results.csv
 ### Классификация одного изображения
 
 ```bash
-python main.py predict -m model.pkl -i image.jpg -o hist.png
+python main.py predict -m model.pkl -i cat.jpg -o hist.png
 ```
 
 Результат: предсказанный класс изображения. Аргумент `-o` необязателен, с ним сохраняется график гистограммы.
